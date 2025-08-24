@@ -1,4 +1,4 @@
-# Scrpt to generate synthetic logs for RPA bot operations
+# Script to generate synthetic logs for RPA bot operations
 # Logs include normal operations, retries, errors, and resource usage
 # Outputs logs as JSON lines to stdout
 import json, random, time, uuid, psutil
@@ -23,6 +23,7 @@ def run_once(bot_to_run):
         "severity":"INFO","event":"run_started","correlation_id":corr,
         "queue_latency_ms": random.randint(50, 600), "input_items": random.randint(20, 300)
     })
+
     # Simulate steps
     time.sleep(0.1)
     emit({
@@ -30,6 +31,7 @@ def run_once(bot_to_run):
         "severity":"INFO","event":"step_completed","step":"login","duration_ms": random.randint(200, 900),
         "correlation_id": corr
     })
+
     # Chance of transient error
     if random.random() < 0.2:
         emit({
@@ -38,6 +40,7 @@ def run_once(bot_to_run):
             "retry_count":1,"backoff_ms": random.randint(500, 1500),"correlation_id": corr
         })
         time.sleep(0.05)
+
         # 70% chance recovery
         if random.random() < 0.7:
             emit({
@@ -57,6 +60,7 @@ def run_once(bot_to_run):
                 "reason":"non_recoverable_after_retries","correlation_id": corr
             })
             return
+
     # Completed
     time.sleep(0.1)
     cpu = psutil.cpu_percent(interval=None)
